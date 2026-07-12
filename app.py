@@ -180,6 +180,7 @@ CHAT_PAGE = """
 def vultr_api_request(endpoint, method="GET", data=None):
     headers = {"Authorization": f"Bearer {VULTR_API_KEY}", "Content-Type": "application/json"}
     url = f"https://api.vultr.com/v2{endpoint}"
+    print(f"Vultr API call: {method} {url}")
     try:
         if method == "GET":
             response = requests.get(url, headers=headers, timeout=10)
@@ -188,6 +189,7 @@ def vultr_api_request(endpoint, method="GET", data=None):
         response.raise_for_status()
         return response.json()
     except Exception as e:
+        print(f"Vultr API error: {str(e)}")
         return {"error": str(e)}
 
 def get_server_status():
@@ -223,7 +225,9 @@ def api_status():
 @app.route('/api/start', methods=['POST'])
 def api_start():
     result = vultr_api_request(f"/instances/{VULTR_INSTANCE_ID}/start", method="POST")
-    return jsonify({"success": "error" not in result})
+    if "error" in result:
+        return jsonify({"success": False, "error": result["error"]})
+    return jsonify({"success": True})
 
 @app.route('/api/stop', methods=['POST'])
 def api_stop():
